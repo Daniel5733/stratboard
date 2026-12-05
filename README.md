@@ -14,7 +14,7 @@ Every page is rendered by the realm itself in gnoweb: a sortable leaderboard, an
 
 > Built for the [Gnome Tavern hackathon](https://dorahacks.io/hackathon/gnome-tavern/detail) on DoraHacks.
 
-- **Live on the testnet:** _added after deployment_
+- **Live on the testnet (Onyx, `onyx-1`):** [gno.land/r/g10w3xps42kwrzuygz4uy4qewhp0sqlwyd7d6t26/stratboard](https://onyx.testnets.gno.land/r/g10w3xps42kwrzuygz4uy4qewhp0sqlwyd7d6t26/stratboard), metrics package at [gno.land/p/g10w3xps42kwrzuygz4uy4qewhp0sqlwyd7d6t26/metrics](https://onyx.testnets.gno.land/p/g10w3xps42kwrzuygz4uy4qewhp0sqlwyd7d6t26/metrics)
 - **Demo video:** _added after recording_
 
 ![Stratboard leaderboard](docs/screenshots/board.png)
@@ -60,7 +60,7 @@ In gnoweb, open the realm and use the **Publish a strategy** link, or the *Actio
 From the command line with `gnokey`:
 
 ```sh
-REALM=gno.land/r/<namespace>/stratboard
+REALM=gno.land/r/g10w3xps42kwrzuygz4uy4qewhp0sqlwyd7d6t26/stratboard
 RPC=https://rpc.latest.testnets.gno.land:443
 
 # Publish: 5 daily returns in basis points

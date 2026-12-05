@@ -328,3 +328,10 @@ func clean(s string) string {
 	r := strings.NewReplacer("|", "/", "[", "(", "]", ")", "<", "‹", ">", "›", "\n", " ", "\r", " ", "`", "'")
 	return r.Replace(s)
 }
+
+func plural(n int, word string) string {
+	if n == 1 {
+		return "1 " + word
+	}
+	return strconv.Itoa(n) + " " + word + "s"
+}

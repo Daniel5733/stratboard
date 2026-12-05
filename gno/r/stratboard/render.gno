@@ -108,8 +108,8 @@ func renderStrategy(res *mux.ResponseWriter, req *mux.Request) {
 		b.WriteString("_Waiting for live results. The author adds them with AppendLive as they happen._\n\n")
 	}
 
-	b.WriteString(ufmt.Sprintf("**%d endorsements** · [Endorse this strategy](%s) · [Append live returns (author only)](%s)\n\n",
-		st.Endorsements, helpLink("Endorse", s.ID), helpLink("AppendLive", s.ID)))
+	b.WriteString(ufmt.Sprintf("**%s** · [Endorse this strategy](%s) · [Append live returns (author only)](%s)\n\n",
+		plural(st.Endorsements, "endorsement"), helpLink("Endorse", s.ID), helpLink("AppendLive", s.ID)))
 
 	if s.DataHash != "" {
 		b.WriteString("Data hash: `" + clean(s.DataHash) + "`\n\n")

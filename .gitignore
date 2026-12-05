@@ -4,3 +4,4 @@ node_modules/
 .devkeys/
 dist/
 data/
+docs/demo-video.md

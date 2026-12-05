@@ -7,12 +7,16 @@
 // (raw closes, kept out of git). Rules are long-or-flat, decided on the close
 // of day t and earning the close-to-close return of day t+1, with a 10 bp cost
 // per position change.
-import { writeFileSync, mkdirSync } from "node:fs";
+import { writeFileSync, readFileSync, mkdirSync } from "node:fs";
 import { createHash } from "node:crypto";
 
 const args = process.argv.slice(2);
 const opt = (k, d) => { const i = args.indexOf(`--${k}`); return i >= 0 ? args[i + 1] : d; };
-const END = opt("end", "2026-12-05");
+const END_BACKTEST = opt("end", "2026-12-04");
+// Live mode: also compute the days after the backtest, up to yesterday (UTC).
+const LIVE = args.includes("--live");
+const yesterday = new Date(Date.now() - 864e5).toISOString().slice(0, 10);
+const END = LIVE ? opt("live-to", yesterday) : END_BACKTEST;
 const DAYS = Number(opt("days", 365));
 const COST_BP = 10;
 
@@ -45,7 +49,8 @@ function rsi(xs, i, n = 14) {
 // Runs a position rule over the last DAYS days; returns bp per day.
 function run(series, rule) {
   const px = series.map((x) => x.p);
-  const start = px.length - DAYS - 1;
+  const btEnd = series.findIndex((x) => x.d === END_BACKTEST);
+  const start = (btEnd >= 0 ? btEnd : px.length - 1) - DAYS;
   let pos = 0;
   const out = [];
   for (let i = start; i < px.length - 1; i++) {
@@ -55,7 +60,8 @@ function run(series, rule) {
     const r = pos ? (px[i + 1] / px[i] - 1) * 1e4 : 0;
     out.push(Math.max(-10000, Math.round(r - cost)));
   }
-  return { returns: out, from: series[start + 1].d, to: series[px.length - 1].d };
+  const days = series.slice(start + 1).map((x) => x.d);
+  return { returns: out, days, from: days[0], to: days[DAYS - 1] };
 }
 
 const sharpe = (r) => {
@@ -84,7 +90,7 @@ const breakout = (px, i, pos) => {
 // The "optimised" strategy: pick the best MA pair on the same data it is shown on.
 let best = null;
 for (const f of [3, 5, 8, 10, 13, 15, 20]) for (const s of [21, 30, 40, 50, 60, 80, 100]) {
-  const r = run(data.SOL, trend(f, s)).returns;
+  const r = run(data.SOL, trend(f, s)).returns.slice(0, DAYS);
   const sh = sharpe(r);
   if (!best || sh > best.sh) best = { f, s, sh };
 }
@@ -93,7 +99,10 @@ const span = (x) => `${x.from} to ${x.to}, daily closes from CoinGecko, long or 
 const S = [];
 const add = (name, market, sym, rule, notes) => {
   const r = run(data[sym], rule);
-  S.push({ name, market, periodsPerYear: 365, returns: r.returns.join(","), dataHash: data[sym].hash, notes: `${notes} Backtest ${span(r)}`, sharpe: sharpe(r.returns).toFixed(2) });
+  const bt = r.returns.slice(0, DAYS);
+  S.push({ id: String(S.length + 1), name, market, periodsPerYear: 365, returns: bt.join(","), dataHash: data[sym].hash,
+    notes: `${notes} Backtest ${span(r)}`, sharpe: sharpe(bt).toFixed(2),
+    live: r.returns.slice(DAYS), liveDays: r.days.slice(DAYS) });
 };
 add("SOL trend 20/50 MA", "SOL/USD", "SOL", trend(20, 50), "Long while the 20-day MA is above the 50-day MA.");
 add(`SOL trend ${best.f}/${best.s} MA (grid-optimised)`, "SOL/USD", "SOL", trend(best.f, best.s),
@@ -101,5 +110,16 @@ add(`SOL trend ${best.f}/${best.s} MA (grid-optimised)`, "SOL/USD", "SOL", trend
 add("BONK dip buyer (RSI14 < 30)", "BONK/USD", "BONK", dip, "Buys when the 14-day RSI closes below 30, exits on a close above the 10-day MA.");
 add("JUP 20-day breakout", "JUP/USD", "JUP", breakout, "Buys a close above the 20-day high, exits on a close below the 10-day low.");
 
-writeFileSync(new URL("../data/strategies.json", import.meta.url), JSON.stringify(S, null, 2));
-for (const s of S) console.log(`${s.sharpe.padStart(6)}  ${s.name}  (${s.returns.split(",").length} days)`);
+if (LIVE) {
+  // The backtest part must match what was published, or the live days are not a continuation of it.
+  const published = JSON.parse(readFileSync(new URL("../data/strategies.json", import.meta.url), "utf8"));
+  for (const [i, s] of S.entries()) {
+    if (published[i].returns !== s.returns) throw new Error(`${s.name}: backtest differs from the published one (data revised?)`);
+  }
+  const live = S.map((s) => ({ id: s.id, name: s.name, days: s.liveDays, returns: s.live }));
+  writeFileSync(new URL("../data/live.json", import.meta.url), JSON.stringify(live, null, 2));
+  for (const l of live) console.log(`${l.id} ${l.name}: ${l.days.map((d, k) => `${d} ${l.returns[k]}`).join(", ")}`);
+} else {
+  writeFileSync(new URL("../data/strategies.json", import.meta.url), JSON.stringify(S, null, 2));
+  for (const s of S) console.log(`${s.sharpe.padStart(6)}  ${s.name}  (${s.returns.split(",").length} days)`);
+}

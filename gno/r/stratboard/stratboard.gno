@@ -13,7 +13,6 @@ import (
 	"strings"
 
 	"gno.land/p/nt/avl/v0"
-	"gno.land/p/nt/seqid/v0"
 
 	"gno.land/p/stratboard/metrics"
 )
@@ -44,7 +43,7 @@ type Strategy struct {
 }
 
 var (
-	ids        seqid.ID
+	lastID     int
 	strategies = avl.NewTree() // id -> *Strategy
 	byAuthor   = avl.NewTree() // address -> []string ids
 )
@@ -74,7 +73,8 @@ func Publish(cur realm, name, market string, periodsPerYear int, backtestReturns
 		panic("a backtest needs at least 2 periods")
 	}
 
-	id := ids.Next().String()
+	lastID++
+	id := strconv.Itoa(lastID)
 	s := &Strategy{
 		ID:             id,
 		Author:         author,

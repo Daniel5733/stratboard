@@ -14,7 +14,9 @@ KEY="${KEY:-stratboard}"
 REALM="${REALM:-gno.land/r/g10w3xps42kwrzuygz4uy4qewhp0sqlwyd7d6t26/stratboard}"
 REMOTE="${REMOTE:-https://rpc.latest.testnets.gno.land:443}"
 CHAINID="${CHAINID:-onyx-1}"
-GAS_FEE="${GAS_FEE:-2000000ugnot}"
+# Onyx charges 1ugnot per 1,000 gas (query auth/gasprice), so 20M gas costs at
+# least 20,000ugnot; 200,000ugnot leaves a 10x margin at 0.2 GNOT per call.
+GAS_FEE="${GAS_FEE:-200000ugnot}"
 ENV_FILE="${ENV_FILE:-$ROOT/../Astralyth-Undertow/.env}"
 HOMEARG=(); [ -n "${GNOHOME:-}" ] && HOMEARG=(-home "$GNOHOME")
 DATA="$ROOT/data"; command -v cygpath >/dev/null && DATA="$(cygpath -m "$DATA")"

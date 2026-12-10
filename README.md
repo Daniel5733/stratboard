@@ -14,7 +14,8 @@ Every page is rendered by the realm itself in gnoweb: a sortable leaderboard, an
 
 > Built for the [Gnome Tavern hackathon](https://dorahacks.io/hackathon/gnome-tavern/detail) on DoraHacks.
 
-- **Live on the testnet (Onyx, `onyx-1`):** [gno.land/r/g10w3xps42kwrzuygz4uy4qewhp0sqlwyd7d6t26/stratboard](https://onyx.testnets.gno.land/r/g10w3xps42kwrzuygz4uy4qewhp0sqlwyd7d6t26/stratboard), metrics package at [gno.land/p/g10w3xps42kwrzuygz4uy4qewhp0sqlwyd7d6t26/metrics](https://onyx.testnets.gno.land/p/g10w3xps42kwrzuygz4uy4qewhp0sqlwyd7d6t26/metrics)
+- **Live on the testnet (Onyx, `onyx-1`):** [gno.land/r/g10w3xps42kwrzuygz4uy4qewhp0sqlwyd7d6t26/stratboard2](https://onyx.testnets.gno.land/r/g10w3xps42kwrzuygz4uy4qewhp0sqlwyd7d6t26/stratboard2), metrics package at [gno.land/p/g10w3xps42kwrzuygz4uy4qewhp0sqlwyd7d6t26/metrics](https://onyx.testnets.gno.land/p/g10w3xps42kwrzuygz4uy4qewhp0sqlwyd7d6t26/metrics)
+- **First deployment (2026-12-05):** [gno.land/r/g10w3xps42kwrzuygz4uy4qewhp0sqlwyd7d6t26/stratboard](https://onyx.testnets.gno.land/r/g10w3xps42kwrzuygz4uy4qewhp0sqlwyd7d6t26/stratboard) still holds the same four strategies with one live batch per day. It labelled a strategy that sat out of the market for a few days as "likely overfit"; a published realm cannot be changed, so the fixed realm went to `stratboard2` (2026-12-10), with the same backtests and the live days since 2026-12-05 appended in one batch.
 - **Demo video:** _added after recording_
 
 ![Stratboard leaderboard](docs/screenshots/board.png)
@@ -60,7 +61,7 @@ In gnoweb, open the realm and use the **Publish a strategy** link, or the *Actio
 From the command line with `gnokey`:
 
 ```sh
-REALM=gno.land/r/g10w3xps42kwrzuygz4uy4qewhp0sqlwyd7d6t26/stratboard
+REALM=gno.land/r/g10w3xps42kwrzuygz4uy4qewhp0sqlwyd7d6t26/stratboard2
 RPC=https://rpc.latest.testnets.gno.land:443
 
 # Publish: 5 daily returns in basis points

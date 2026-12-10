@@ -89,3 +89,25 @@ func TestRender(cur realm, t *testing.T) {
 	uassert.True(t, strings.Contains(Render("s/missing"), "# Not found"))
 	uassert.True(t, strings.Contains(Render("?sort=backtest"), "**backtest Sharpe**"))
 }
+
+func TestVerdict(t *testing.T) {
+	flat := []int{0, 0, 0, 0}
+	st := Stats{BacktestSharpe: 80, LivePeriods: 4}
+	uassert.True(t, strings.Contains(verdict(st, flat), "too early. The strategy has been out of the market for all 4 live periods"))
+
+	few := []int{10, -5, 0, 20}
+	st = Stats{BacktestSharpe: 100, LiveSharpe: 10, LivePeriods: 4}
+	uassert.True(t, strings.Contains(verdict(st, few), "too early. 4 of the 30 live periods"))
+
+	many := make([]int, 30)
+	many[3] = 15
+	st = Stats{BacktestSharpe: 100, LiveSharpe: 10, LivePeriods: 30}
+	uassert.True(t, strings.Contains(verdict(st, many), "likely overfit"))
+	st.LiveSharpe = 50
+	uassert.True(t, strings.Contains(verdict(st, many), "fading. Live Sharpe keeps 50%"))
+	st.LiveSharpe = 90
+	uassert.True(t, strings.Contains(verdict(st, many), "holding up"))
+
+	st = Stats{BacktestSharpe: -20, LivePeriods: 4}
+	uassert.True(t, strings.Contains(verdict(st, flat), "backtest itself was not profitable"))
+}

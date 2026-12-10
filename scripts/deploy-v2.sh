@@ -7,8 +7,8 @@
 #   bash scripts/deploy-v2.sh
 #
 # The old realm stays online as the day-by-day record from 2026-12-05.
-# Onyx charges 1ugnot per 1,000 gas: 1 GNOT per 100M-gas call is a 10x margin
-# (about 5 GNOT for the whole run, plus the storage deposit).
+# Onyx charges 1ugnot per 1,000 gas: 0.2 GNOT per 100M-gas call is a 2x margin
+# (about 1 GNOT for the whole run, plus the storage deposit).
 # Overrides: ADDR, KEY, REMOTE, CHAINID, GNOHOME.
 set -uo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -30,12 +30,12 @@ export PW
 echo "== 1/3 deploy $REALM"
 out=$(printf '%s\n' "$PW" | "$GNOKEY" maketx addpkg "${HOMEARG[@]}" -insecure-password-stdin \
   -pkgpath "$REALM" -pkgdir "$PKGDIR" \
-  -gas-fee 1000000ugnot -gas-wanted 100000000 -broadcast -chainid "$CHAINID" -remote "$REMOTE" "$KEY" 2>&1)
+  -gas-fee 200000ugnot -gas-wanted 100000000 -broadcast -chainid "$CHAINID" -remote "$REMOTE" "$KEY" 2>&1)
 echo "$out" | grep -E "OK!|GAS USED|rror" | head -4
 echo "$out" | grep -q "OK!" || { echo "Deploy failed: nothing else was sent."; unset PW; exit 1; }
 
 echo "== 2/3 publish the four strategies"
-GAS_FEE=1000000ugnot REALM="$REALM" KEY="$KEY" REMOTE="$REMOTE" CHAINID="$CHAINID" bash "$ROOT/scripts/publish-real.sh"
+GAS_FEE=200000ugnot REALM="$REALM" KEY="$KEY" REMOTE="$REMOTE" CHAINID="$CHAINID" bash "$ROOT/scripts/publish-real.sh"
 
 echo "== 3/3 append live days since publication"
 [ -f "$DATA/live-state.json" ] && [ ! -f "$DATA/live-state-v1.json" ] && mv "$DATA/live-state.json" "$DATA/live-state-v1.json"

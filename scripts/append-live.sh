@@ -11,7 +11,7 @@ set -uo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 GNOKEY="${GNOKEY:-$HOME/go/bin/gnokey.exe}"
 KEY="${KEY:-stratboard}"
-REALM="${REALM:-gno.land/r/g10w3xps42kwrzuygz4uy4qewhp0sqlwyd7d6t26/stratboard/v2}"
+REALM="${REALM:-gno.land/r/g10w3xps42kwrzuygz4uy4qewhp0sqlwyd7d6t26/stratboard2}"
 REMOTE="${REMOTE:-https://rpc.latest.testnets.gno.land:443}"
 CHAINID="${CHAINID:-onyx-1}"
 # Onyx charges 1ugnot per 1,000 gas (query auth/gasprice), so 20M gas costs at

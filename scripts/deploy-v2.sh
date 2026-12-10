@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Deploys the fixed realm to gno.land/r/<addr>/stratboard/v2 (a published realm
-# cannot be replaced), republishes the same four strategies and appends every
+# Deploys the fixed realm to gno.land/r/<addr>/stratboard2 (a published realm
+# cannot be replaced; Onyx fails calls to a versioned .../stratboard/v2 path), republishes the same four strategies and appends every
 # live day since publication in one batch. Asks for the gnokey password once.
 # Run it in Git Bash:
 #
@@ -17,11 +17,11 @@ ADDR="${ADDR:-g10w3xps42kwrzuygz4uy4qewhp0sqlwyd7d6t26}"
 KEY="${KEY:-stratboard}"
 REMOTE="${REMOTE:-https://rpc.latest.testnets.gno.land:443}"
 CHAINID="${CHAINID:-onyx-1}"
-REALM="gno.land/r/$ADDR/stratboard/v2"
+REALM="gno.land/r/$ADDR/stratboard2"
 HOMEARG=(); [ -n "${GNOHOME:-}" ] && HOMEARG=(-home "$GNOHOME")
 DATA="$ROOT/data"
 
-node "$ROOT/scripts/set-namespace.mjs" "$ADDR" v2 || exit 1
+node "$ROOT/scripts/set-namespace.mjs" "$ADDR" stratboard2 || exit 1
 PKGDIR="$ROOT/dist/$ADDR/r/stratboard"; command -v cygpath >/dev/null && PKGDIR="$(cygpath -m "$PKGDIR")"
 
 if [ -z "${PW:-}" ]; then read -rsp "gnokey password for '$KEY': " PW; echo; fi

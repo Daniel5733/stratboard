@@ -32,7 +32,7 @@ out=$(printf '%s\n' "$PW" | "$GNOKEY" maketx addpkg "${HOMEARG[@]}" -insecure-pa
   -pkgpath "$REALM" -pkgdir "$PKGDIR" \
   -gas-fee 200000ugnot -gas-wanted 100000000 -broadcast -chainid "$CHAINID" -remote "$REMOTE" "$KEY" 2>&1)
 echo "$out" | grep -E "OK!|GAS USED|rror" | head -4
-echo "$out" | grep -q "OK!" || { echo "Deploy failed: nothing else was sent."; unset PW; exit 1; }
+echo "$out" | grep -q "OK!" || { echo "$out" | tail -20; echo "Deploy failed: nothing else was sent."; unset PW; exit 1; }
 
 echo "== 2/3 publish the four strategies"
 GAS_FEE=200000ugnot REALM="$REALM" KEY="$KEY" REMOTE="$REMOTE" CHAINID="$CHAINID" bash "$ROOT/scripts/publish-real.sh"

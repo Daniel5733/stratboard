@@ -28,11 +28,15 @@ if [ -z "${PW:-}" ]; then read -rsp "gnokey password for '$KEY': " PW; echo; fi
 export PW
 
 echo "== 1/3 deploy $REALM"
+if "$GNOKEY" query vm/qfile -data "$REALM" -remote "$REMOTE" 2>/dev/null | grep -q "gnomod.toml"; then
+  echo "already deployed, skipping"
+else
 out=$(printf '%s\n' "$PW" | "$GNOKEY" maketx addpkg "${HOMEARG[@]}" -insecure-password-stdin \
   -pkgpath "$REALM" -pkgdir "$PKGDIR" \
   -gas-fee 200000ugnot -gas-wanted 100000000 -broadcast -chainid "$CHAINID" -remote "$REMOTE" "$KEY" 2>&1)
 echo "$out" | grep -E "OK!|GAS USED|rror" | head -4
 echo "$out" | grep -q "OK!" || { echo "$out" | tail -20; echo "Deploy failed: nothing else was sent."; unset PW; exit 1; }
+fi
 
 echo "== 2/3 publish the four strategies"
 GAS_FEE=200000ugnot REALM="$REALM" KEY="$KEY" REMOTE="$REMOTE" CHAINID="$CHAINID" bash "$ROOT/scripts/publish-real.sh"

@@ -12,7 +12,7 @@ KEY="${KEY:-stratboard}"
 REALM="${REALM:-gno.land/r/g10w3xps42kwrzuygz4uy4qewhp0sqlwyd7d6t26/stratboard2}"
 REMOTE="${REMOTE:-https://rpc.latest.testnets.gno.land:443}"
 CHAINID="${CHAINID:-onyx-1}"
-GAS_FEE="${GAS_FEE:-10000000ugnot}"
+GAS_FEE="${GAS_FEE:-200000ugnot}"
 HOMEARG=(); [ -n "${GNOHOME:-}" ] && HOMEARG=(-home "$GNOHOME")
 
 JSON="$ROOT/data/strategies.json"; command -v cygpath >/dev/null && JSON="$(cygpath -m "$JSON")"

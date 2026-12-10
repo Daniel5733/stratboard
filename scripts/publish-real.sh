@@ -5,6 +5,7 @@
 #   bash scripts/publish-real.sh
 #
 # Overrides (for a local gnodev test): KEY, REALM, REMOTE, CHAINID, GNOHOME, GAS_FEE.
+# FROM=3 publishes only from the 4th strategy on (after a failed run).
 set -uo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 GNOKEY="${GNOKEY:-$HOME/go/bin/gnokey.exe}"
@@ -20,7 +21,7 @@ JSON="$ROOT/data/strategies.json"; command -v cygpath >/dev/null && JSON="$(cygp
 if [ -z "${PW:-}" ]; then read -rsp "gnokey password for '$KEY': " PW; echo; fi
 
 n=$(node -e "console.log(require('$JSON').length)")
-for ((i = 0; i < n; i++)); do
+for ((i = ${FROM:-0}; i < n; i++)); do
   field() { node -e "process.stdout.write(String(require('$JSON')[$i]['$1']))"; }
   echo "== $(field name)"
   printf '%s\n' "$PW" | "$GNOKEY" maketx call "${HOMEARG[@]}" -insecure-password-stdin \

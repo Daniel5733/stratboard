@@ -103,7 +103,7 @@ func renderStrategy(res *mux.ResponseWriter, req *mux.Request) {
 	b.WriteString("\n")
 
 	if st.LivePeriods >= 2 {
-		b.WriteString(verdict(st) + "\n\n")
+		b.WriteString(verdict(st, s.Live) + "\n\n")
 	} else {
 		b.WriteString("_Waiting for live results. The author adds them with AppendLive as they happen._\n\n")
 	}
@@ -195,11 +195,27 @@ func equityChart(s *Strategy) string {
 	return c.Render("Equity curve of " + clean(s.Name))
 }
 
-func verdict(st Stats) string {
+// minLivePeriods is how many live periods a strategy needs before the board
+// judges it. Fewer than that and a few quiet or lucky days decide the verdict.
+const minLivePeriods = 30
+
+func verdict(st Stats, live []int) string {
 	if st.BacktestSharpe <= 0 {
 		return "**Verdict:** the backtest itself was not profitable on a risk-adjusted basis."
 	}
+	active := 0
+	for _, r := range live {
+		if r != 0 {
+			active++
+		}
+	}
+	if active == 0 {
+		return ufmt.Sprintf("**Verdict:** too early. The strategy has been out of the market for all %d live periods, so there is nothing to judge yet.", st.LivePeriods)
+	}
 	kept := st.LiveSharpe * 100 / st.BacktestSharpe
+	if st.LivePeriods < minLivePeriods {
+		return ufmt.Sprintf("**Verdict:** too early. %d of the %d live periods needed for a verdict; so far live Sharpe keeps %d%% of the backtest Sharpe.", st.LivePeriods, minLivePeriods, kept)
+	}
 	switch {
 	case kept >= 80:
 		return ufmt.Sprintf("**Verdict:** holding up. Live Sharpe keeps %d%% of the backtest Sharpe.", kept)

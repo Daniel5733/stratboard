@@ -10,7 +10,7 @@ Stratboard fixes the order of events on-chain:
 2. From then on you can only **append live returns**. Each batch is stamped with the block height, and nothing already stored can be changed or removed.
 3. The board shows **backtest Sharpe vs live Sharpe** side by side. The **gap** column tells you how much of the backtest survived contact with the market.
 
-Every page is rendered by the realm itself in gnoweb: a sortable leaderboard, and for each strategy an SVG equity curve (grey = backtest, green = live), a metrics table and a verdict ("holding up", "fading", "likely overfit").
+Every page is rendered by the realm itself in gnoweb: a sortable leaderboard, and for each strategy an SVG equity curve (grey = backtest, green = live), a metrics table and a verdict ("holding up", "fading", "likely overfit"; "too early" until 30 live periods, or while the strategy has stayed out of the market).
 
 > Built for the [Gnome Tavern hackathon](https://dorahacks.io/hackathon/gnome-tavern/detail) on DoraHacks.
 

@@ -13,10 +13,13 @@ import { createHash } from "node:crypto";
 const args = process.argv.slice(2);
 const opt = (k, d) => { const i = args.indexOf(`--${k}`); return i >= 0 ? args[i + 1] : d; };
 const END_BACKTEST = opt("end", "2026-12-04");
+// Strategy 5 (PYTH) was added on 2026-12-11 with its own backtest, ending the day
+// before it was published, so its live record starts on 2026-12-11.
+const END_BACKTEST_5 = "2026-12-10";
 // Live mode: also compute the days after the backtest, up to yesterday (UTC).
 const LIVE = args.includes("--live");
 const yesterday = new Date(Date.now() - 864e5).toISOString().slice(0, 10);
-const END = LIVE ? opt("live-to", yesterday) : END_BACKTEST;
+const END = LIVE ? opt("live-to", yesterday) : [END_BACKTEST, END_BACKTEST_5].sort().at(-1);
 const DAYS = Number(opt("days", 365));
 const COST_BP = 10;
 
@@ -47,9 +50,9 @@ function rsi(xs, i, n = 14) {
 }
 
 // Runs a position rule over the last DAYS days; returns bp per day.
-function run(series, rule) {
+function run(series, rule, endBacktest = END_BACKTEST) {
   const px = series.map((x) => x.p);
-  const btEnd = series.findIndex((x) => x.d === END_BACKTEST);
+  const btEnd = series.findIndex((x) => x.d === endBacktest);
   const start = (btEnd >= 0 ? btEnd : px.length - 1) - DAYS;
   let pos = 0;
   const out = [];
@@ -71,7 +74,7 @@ const sharpe = (r) => {
 };
 
 mkdirSync(new URL("../data/", import.meta.url), { recursive: true });
-const coins = { SOL: "solana", BONK: "bonk", JUP: "jupiter-exchange-solana" };
+const coins = { SOL: "solana", BONK: "bonk", JUP: "jupiter-exchange-solana", PYTH: "pyth-network" };
 const data = {};
 for (const [sym, id] of Object.entries(coins)) {
   data[sym] = await closes(id);
@@ -81,7 +84,7 @@ for (const [sym, id] of Object.entries(coins)) {
 }
 
 const trend = (f, s) => (px, i) => (sma(px, i, f) > sma(px, i, s) ? 1 : 0);
-const dip = (px, i, pos) => (pos ? (px[i] > sma(px, i, 10) ? 0 : 1) : rsi(px, i) < 30 ? 1 : 0);
+const dip = (level) => (px, i, pos) => (pos ? (px[i] > sma(px, i, 10) ? 0 : 1) : rsi(px, i) < level ? 1 : 0);
 const breakout = (px, i, pos) => {
   const hi = Math.max(...px.slice(i - 20, i)), lo = Math.min(...px.slice(i - 10, i));
   return pos ? (px[i] < lo ? 0 : 1) : px[i] > hi ? 1 : 0;
@@ -97,8 +100,8 @@ for (const f of [3, 5, 8, 10, 13, 15, 20]) for (const s of [21, 30, 40, 50, 60, 
 
 const span = (x) => `${x.from} to ${x.to}, daily closes from CoinGecko, long or flat, 10 bp cost per switch.`;
 const S = [];
-const add = (name, market, sym, rule, notes) => {
-  const r = run(data[sym], rule);
+const add = (name, market, sym, rule, notes, endBacktest) => {
+  const r = run(data[sym], rule, endBacktest);
   const bt = r.returns.slice(0, DAYS);
   S.push({ id: String(S.length + 1), name, market, periodsPerYear: 365, returns: bt.join(","), dataHash: data[sym].hash,
     notes: `${notes} Backtest ${span(r)}`, sharpe: sharpe(bt).toFixed(2),
@@ -107,13 +110,16 @@ const add = (name, market, sym, rule, notes) => {
 add("SOL trend 20/50 MA", "SOL/USD", "SOL", trend(20, 50), "Long while the 20-day MA is above the 50-day MA.");
 add(`SOL trend ${best.f}/${best.s} MA (grid-optimised)`, "SOL/USD", "SOL", trend(best.f, best.s),
   `Best of 49 MA pairs on this same year of data: the textbook way to overfit.`);
-add("BONK dip buyer (RSI14 < 30)", "BONK/USD", "BONK", dip, "Buys when the 14-day RSI closes below 30, exits on a close above the 10-day MA.");
+add("BONK dip buyer (RSI14 < 30)", "BONK/USD", "BONK", dip(30), "Buys when the 14-day RSI closes below 30, exits on a close above the 10-day MA.");
 add("JUP 20-day breakout", "JUP/USD", "JUP", breakout, "Buys a close above the 20-day high, exits on a close below the 10-day low.");
+add("PYTH dip buyer (RSI14 < 35)", "PYTH/USD", "PYTH", dip(35),
+  "Buys when the 14-day RSI closes below 35, exits on a close above the 10-day MA. Published 2026-12-11 while in a position.", END_BACKTEST_5);
 
 if (LIVE) {
   // The backtest part must match what was published, or the live days are not a continuation of it.
   const published = JSON.parse(readFileSync(new URL("../data/strategies.json", import.meta.url), "utf8"));
   for (const [i, s] of S.entries()) {
+    if (!published[i]) continue; // not published yet
     if (published[i].returns !== s.returns) throw new Error(`${s.name}: backtest differs from the published one (data revised?)`);
   }
   const live = S.map((s) => ({ id: s.id, name: s.name, days: s.liveDays, returns: s.live }));

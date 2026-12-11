@@ -16,6 +16,7 @@ Every page is rendered by the realm itself in gnoweb: a sortable leaderboard, an
 
 - **Live on the testnet (Onyx, `onyx-1`):** [gno.land/r/g10w3xps42kwrzuygz4uy4qewhp0sqlwyd7d6t26/stratboard2](https://onyx.testnets.gno.land/r/g10w3xps42kwrzuygz4uy4qewhp0sqlwyd7d6t26/stratboard2), metrics package at [gno.land/p/g10w3xps42kwrzuygz4uy4qewhp0sqlwyd7d6t26/metrics](https://onyx.testnets.gno.land/p/g10w3xps42kwrzuygz4uy4qewhp0sqlwyd7d6t26/metrics)
 - **First deployment (2026-12-05):** [gno.land/r/g10w3xps42kwrzuygz4uy4qewhp0sqlwyd7d6t26/stratboard](https://onyx.testnets.gno.land/r/g10w3xps42kwrzuygz4uy4qewhp0sqlwyd7d6t26/stratboard) still holds the same four strategies with one live batch per day. It labelled a strategy that sat out of the market for a few days as "likely overfit"; a published realm cannot be changed, so the fixed realm went to `stratboard2` (2026-12-10), with the same backtests and the live days since 2026-12-05 appended in one batch.
+- **Strategy 5 (2026-12-11):** while the first four sat out of a falling market, a PYTH dip buyer was published with a backtest ending the day before (2025-12-11 to 2026-12-10). Its live record starts on 2026-12-11; days already known at publication were never added as live.
 - **Demo video:** _added after recording_
 
 ![Stratboard leaderboard](docs/screenshots/board.png)

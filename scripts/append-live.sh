@@ -7,6 +7,7 @@
 # Needs ../Astralyth-Undertow/.env (CoinGecko key) or ENV_FILE. Remembers what was
 # already appended in data/live-state.json, so running it twice adds nothing twice.
 # Overrides for a local test: PW, KEY, REALM, REMOTE, CHAINID, GNOHOME, GAS_FEE.
+# STATE=live-state-mainnet.json keeps a separate record per network (file in data/).
 set -uo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 GNOKEY="${GNOKEY:-$HOME/go/bin/gnokey.exe}"
@@ -20,6 +21,7 @@ GAS_FEE="${GAS_FEE:-200000ugnot}"
 ENV_FILE="${ENV_FILE:-$ROOT/../Astralyth-Undertow/.env}"
 HOMEARG=(); [ -n "${GNOHOME:-}" ] && HOMEARG=(-home "$GNOHOME")
 DATA="$ROOT/data"; command -v cygpath >/dev/null && DATA="$(cygpath -m "$DATA")"
+STATE="${STATE:-live-state.json}"
 
 node --env-file="$ENV_FILE" "$ROOT/scripts/real-strategies.mjs" --live ${LIVE_TO:+--live-to $LIVE_TO} >/dev/null || exit 1
 
@@ -27,7 +29,7 @@ node --env-file="$ENV_FILE" "$ROOT/scripts/real-strategies.mjs" --live ${LIVE_TO
 pending=$(node -e "
 const fs = require('fs');
 const live = require('$DATA/live.json');
-let state = {}; try { state = JSON.parse(fs.readFileSync('$DATA/live-state.json', 'utf8')); } catch {}
+let state = {}; try { state = JSON.parse(fs.readFileSync('$DATA/$STATE', 'utf8')); } catch {}
 for (const s of live) {
   const k = s.days.map((d, i) => [d, s.returns[i]]).filter(([d]) => !state[s.id] || d > state[s.id]);
   if (k.length) console.log([s.id, k.at(-1)[0], k.map(x => x[1]).join(','), s.name].join('\t'));
@@ -45,7 +47,7 @@ while IFS=$'\t' read -r id last csv name; do
   echo "$out" | grep -E "OK!|GAS USED|Data:|rror" | head -3
   if echo "$out" | grep -q "OK!"; then
     node -e "
-const fs = require('fs'); const f = '$DATA/live-state.json';
+const fs = require('fs'); const f = '$DATA/$STATE';
 let s = {}; try { s = JSON.parse(fs.readFileSync(f, 'utf8')); } catch {}
 s['$id'] = '$last'; fs.writeFileSync(f, JSON.stringify(s, null, 2));"
   fi

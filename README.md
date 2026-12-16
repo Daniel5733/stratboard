@@ -60,21 +60,21 @@ The equity curve uses fixed-point arithmetic with overflow guards, so a −100% 
 
 In gnoweb, open the realm and use the **Publish a strategy** link, or the *Actions* tab, which builds the transaction for your wallet (Adena).
 
-From the command line with `gnokey`:
+From the command line with `gnokey` (mainnet below; to try it for free on the testnet, use `REALM=gno.land/r/g10w3xps42kwrzuygz4uy4qewhp0sqlwyd7d6t26/stratboard2`, `RPC=https://rpc.latest.testnets.gno.land:443` and `-chainid onyx-1`):
 
 ```sh
-REALM=gno.land/r/g10w3xps42kwrzuygz4uy4qewhp0sqlwyd7d6t26/stratboard2
-RPC=https://rpc.latest.testnets.gno.land:443
+REALM=gno.land/r/g10w3xps42kwrzuygz4uy4qewhp0sqlwyd7d6t26/stratboard
+RPC=https://rpc.gno.land:443
 
 # Publish: 5 daily returns in basis points
 gnokey maketx call -pkgpath $REALM -func Publish \
   -args "SOL trend 20/50" -args "SOL/USDC" -args 365 \
   -args "120,-40,85,-210,60" -args "sha256:<hash of your price data>" -args "Long when MA20 > MA50" \
-  -gas-fee 1000000ugnot -gas-wanted 50000000 -broadcast -chainid onyx-1 -remote $RPC mykey
+  -gas-fee 1000000ugnot -gas-wanted 50000000 -broadcast -chainid gnoland-1 -remote $RPC mykey
 
 # A week later: append what actually happened
 gnokey maketx call -pkgpath $REALM -func AppendLive -args 1 -args "-30,15,40,-5,10,22,-18" \
-  -gas-fee 1000000ugnot -gas-wanted 20000000 -broadcast -chainid onyx-1 -remote $RPC mykey
+  -gas-fee 1000000ugnot -gas-wanted 20000000 -broadcast -chainid gnoland-1 -remote $RPC mykey
 ```
 
 ## Develop

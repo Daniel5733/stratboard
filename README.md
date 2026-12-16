@@ -14,10 +14,10 @@ Every page is rendered by the realm itself in gnoweb: a sortable leaderboard, an
 
 > Built for the [Gnome Tavern hackathon](https://dorahacks.io/hackathon/gnome-tavern/detail) on DoraHacks.
 
-- **Live on the testnet (Onyx, `onyx-1`):** [gno.land/r/g10w3xps42kwrzuygz4uy4qewhp0sqlwyd7d6t26/stratboard2](https://onyx.testnets.gno.land/r/g10w3xps42kwrzuygz4uy4qewhp0sqlwyd7d6t26/stratboard2), metrics package at [gno.land/p/g10w3xps42kwrzuygz4uy4qewhp0sqlwyd7d6t26/metrics](https://onyx.testnets.gno.land/p/g10w3xps42kwrzuygz4uy4qewhp0sqlwyd7d6t26/metrics)
+- **Live on Gno.land mainnet (`gnoland-1`):** [gno.land/r/g10w3xps42kwrzuygz4uy4qewhp0sqlwyd7d6t26/stratboard](https://gno.land/r/g10w3xps42kwrzuygz4uy4qewhp0sqlwyd7d6t26/stratboard), metrics package at [gno.land/p/g10w3xps42kwrzuygz4uy4qewhp0sqlwyd7d6t26/metrics](https://gno.land/p/g10w3xps42kwrzuygz4uy4qewhp0sqlwyd7d6t26/metrics). Deployed 2026-12-16 with the same key and the same five strategies; the live days since each backtest ended were added in one batch right after the deploy, then daily.
+- **Testnet (Onyx, `onyx-1`), with the full day-by-day record:** [gno.land/r/g10w3xps42kwrzuygz4uy4qewhp0sqlwyd7d6t26/stratboard2](https://onyx.testnets.gno.land/r/g10w3xps42kwrzuygz4uy4qewhp0sqlwyd7d6t26/stratboard2), metrics package at [gno.land/p/g10w3xps42kwrzuygz4uy4qewhp0sqlwyd7d6t26/metrics](https://onyx.testnets.gno.land/p/g10w3xps42kwrzuygz4uy4qewhp0sqlwyd7d6t26/metrics)
 - **First deployment (2026-12-05):** [gno.land/r/g10w3xps42kwrzuygz4uy4qewhp0sqlwyd7d6t26/stratboard](https://onyx.testnets.gno.land/r/g10w3xps42kwrzuygz4uy4qewhp0sqlwyd7d6t26/stratboard) still holds the same four strategies with one live batch per day. It labelled a strategy that sat out of the market for a few days as "likely overfit"; a published realm cannot be changed, so the fixed realm went to `stratboard2` (2026-12-10), with the same backtests and the live days since 2026-12-05 appended in one batch.
 - **Strategy 5 (2026-12-11):** while the first four sat out of a falling market, a PYTH dip buyer was published with a backtest ending the day before (2025-12-11 to 2026-12-10). Its live record starts on 2026-12-11; days already known at publication were never added as live.
-- **Mainnet (`gnoland-1`):** not deployed yet. [`scripts/deploy-mainnet.sh`](scripts/deploy-mainnet.sh) deploys the package and realm under the same address (`gno.land/p/g10w3xps42kwrzuygz4uy4qewhp0sqlwyd7d6t26/metrics`, `gno.land/r/g10w3xps42kwrzuygz4uy4qewhp0sqlwyd7d6t26/stratboard`), publishes the five strategies and appends their live days. It was rehearsed end to end against a local gnodev and runs as soon as the deployer address holds the ~17.7 GNOT it needs (storage deposit plus gas).
 - **Demo video:** https://youtu.be/uE7RzVXyzHA
 
 ![Stratboard leaderboard](docs/screenshots/board.png)
@@ -112,6 +112,16 @@ gnokey maketx addpkg -pkgpath gno.land/r/g1.../stratboard -pkgdir r/stratboard \
 ```
 
 Get testnet tokens first at [faucet.gno.land](https://faucet.gno.land).
+
+### Deploy to mainnet
+
+`bash scripts/deploy-mainnet.sh` deploys the package and the realm to `gnoland-1` with the same key, then publishes the five strategies. It checks the balance first (about 18 GNOT: ~15 locked as storage deposit, plus gas) and asks for confirmation, because mainnet paths are permanent. Each step is skipped if already done, so a failed run can be repeated. `APPEND_LIVE=1` also appends the live days since each backtest ended. The daily append on mainnet uses its own state file:
+
+```sh
+STATE=live-state-mainnet.json REALM=gno.land/r/<addr>/stratboard REMOTE=https://rpc.gno.land:443 CHAINID=gnoland-1 bash scripts/append-live.sh
+```
+
+`OFFLINE=1` appends from the cached `data/live.json` instead of fetching prices again, for networks whose TLS inspection breaks the CoinGecko request.
 
 ## Layout
 

@@ -8,6 +8,7 @@
 # already appended in data/live-state.json, so running it twice adds nothing twice.
 # Overrides for a local test: PW, KEY, REALM, REMOTE, CHAINID, GNOHOME, GAS_FEE.
 # STATE=live-state-mainnet.json keeps a separate record per network (file in data/).
+# OFFLINE=1 appends from the cached data/live.json without fetching prices.
 set -uo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 GNOKEY="${GNOKEY:-$HOME/go/bin/gnokey.exe}"
@@ -23,7 +24,13 @@ HOMEARG=(); [ -n "${GNOHOME:-}" ] && HOMEARG=(-home "$GNOHOME")
 DATA="$ROOT/data"; command -v cygpath >/dev/null && DATA="$(cygpath -m "$DATA")"
 STATE="${STATE:-live-state.json}"
 
-node --env-file="$ENV_FILE" "$ROOT/scripts/real-strategies.mjs" --live ${LIVE_TO:+--live-to $LIVE_TO} >/dev/null || exit 1
+# OFFLINE=1 skips the CoinGecko refresh and appends from the cached data/live.json
+# (for networks whose TLS inspection breaks the fetch).
+if [ "${OFFLINE:-}" = 1 ]; then
+  echo "Offline: using the cached data/live.json"
+else
+  node --env-file="$ENV_FILE" "$ROOT/scripts/real-strategies.mjs" --live ${LIVE_TO:+--live-to $LIVE_TO} >/dev/null || exit 1
+fi
 
 # One line per strategy with new days: "<id>\t<last new day>\t<csv returns>\t<name>"
 pending=$(node -e "

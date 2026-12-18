@@ -19,6 +19,7 @@ Every page is rendered by the realm itself in gnoweb: a sortable leaderboard, an
 - **First deployment (2026-12-05):** [gno.land/r/g10w3xps42kwrzuygz4uy4qewhp0sqlwyd7d6t26/stratboard](https://onyx.testnets.gno.land/r/g10w3xps42kwrzuygz4uy4qewhp0sqlwyd7d6t26/stratboard) still holds the same four strategies with one live batch per day. It labelled a strategy that sat out of the market for a few days as "likely overfit"; a published realm cannot be changed, so the fixed realm went to `stratboard2` (2026-12-10), with the same backtests and the live days since 2026-12-05 appended in one batch.
 - **Strategy 5 (2026-12-11):** while the first four sat out of a falling market, a PYTH dip buyer was published with a backtest ending the day before (2025-12-11 to 2026-12-10). Its live record starts on 2026-12-11; days already known at publication were never added as live.
 - **Demo video:** https://youtu.be/OVKl0wX_kz4 (recorded on mainnet, 2026-12-16)
+- **Hackathon entry:** submitted 2026-12-14. Submissions closed 2026-12-18 01:00 UTC, with live returns on mainnet through 2026-12-16. Days appended after that are outside the judged entry.
 
 ![Stratboard leaderboard](docs/screenshots/board.png)
 ![Strategy page with equity curve](docs/screenshots/strategy.png)
@@ -121,7 +122,7 @@ Get testnet tokens first at [faucet.gno.land](https://faucet.gno.land).
 STATE=live-state-mainnet.json REALM=gno.land/r/<addr>/stratboard REMOTE=https://rpc.gno.land:443 CHAINID=gnoland-1 bash scripts/append-live.sh
 ```
 
-`OFFLINE=1` appends from the cached `data/live.json` instead of fetching prices again, for networks whose TLS inspection breaks the CoinGecko request.
+`OFFLINE=1` appends from the cached `data/live.json` instead of fetching prices again, for networks whose TLS inspection breaks the CoinGecko request. The cache only holds the days fetched last time, so refresh it first on a network where the request works (`node --env-file=<.env with the CoinGecko key> scripts/real-strategies.mjs --live`); otherwise the script reports nothing new to append.
 
 ## Layout
 
